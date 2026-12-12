@@ -1,94 +1,3 @@
-// Стены зеркальны исходному Plan.xml, как и в существующих коридорах.
-// Знак «-» оставляет сторону неопределённой, если её нет в источнике.
-const corridorExtensions: [number, string, string, string, string, string][] = [
-    [3, "hall3_food", "hall3_main", "food3", "Проход мимо буфета", "R:буф=Буфет|R:голубиная=Голубиная падь|-:экран=Экран"],
-    [3, "canteen3", "canteen3", "canteen3_end", "Проход к столовой", "R:стол=Столовая|L:студотряды=Студотряды"],
-    [3, "passage4", "passage4", "branch4300", "Переход в корпус 4", "R:1306=Мужской туалет|R:1308=Женский туалет|L:блин=Блинная|L:4301|L:4303|L:4305|L:4302|L:4307|L:4309|L:4304|L:4306"],
-    [3, "branch4311", "branch4311", "branch4311_end", "Коридор 4311–4315", "L:4311|L:4313|L:4315"],
-    [3, "branch4302", "branch4302", "branch4302_end", "Проход к аудитории 4302", "R:4302"],
-    [4, "wing4400", "wing4400", "wing4400_end", "Коридор 4401–4413", "R:4401|R:4403|R:4405|L:4402|R:4407|R:4409|R:4411|R:4413|L:4404|L:4406"],
-    [4, "wing2400", "wing2400", "wing2400_end", "Проход к аудитории 2411", "R:2411"],
-    [5, "landing5_rooms", "landing5_rooms", "landing5_end", "Проход у лестницы № 5", "R:1533|R:1531"],
-    [5, "main5", "main5", "corner5", "Коридор 1519–1536", "L:1536|R:1529|L:1534|L:1532|R:1527|L:1530|R:1525|L:1528|R:1523|L:1526|L:1524|R:1521|L:1522|R:1519"],
-    [5, "branch1517", "branch1517", "branch1517_end", "Проход 1515–1518", "R:1517|L:1518|R:1515"],
-    [5, "west5", "west5", "small5", "Коридор 1503–1516", "L:1516|L:1514|R:1513|R:1511|R:1509|L:1512|R:1507|L:1510|L:1508|R:1505|L:1506|R:1503|L:1504"],
-    [5, "branch1501", "branch1501", "branch1501_end", "Проход к аудитории 1501", "R:1501"],
-    // В источнике крыло 1625–1653 вложено в этаж 5; сохраняем его привязку без догадки о смене этажа.
-    [5, "wing1625", "wing1625", "wing1625_end", "Крыло 1625–1653", "R:1625|R:1627|L:1626|R:1629|L:1628|R:1631|L:1630|R:1633|L:1632|R:1635|L:1634|R:1637|L:1636|R:1639|L:1638|R:1641|L:1640|R:1643|L:1642|R:1645|L:1644|R:1647|L:1646, 1648|R:1649|L:1650|R:1651|L:1652|R:1653"],
-    [5, "wing6600", "wing6600", "corner6600", "Проход через эскалатор", "-:эскалатор=Эскалатор|R:6601|L:6602|L:6604|R:6603|L:6604а|R:6605|L:6606|R:6607|L:6610|-:автоматы=Торговые автоматы"],
-    [5, "wing8100", "wing8100", "corner8100", "Проход в учебный корпус 8", "R:8119|R:8116|L:8117|R:8114|L:8115|R:8116|L:8113|R:8112|L:8110|R:8109|R:8108"],
-    [5, "toilets8100", "toilets8100", "corner8102", "Проход у туалетов корпуса 8", "R:8106=Женский туалет|R:8105=Мужской туалет|L:8104|L:8103"],
-    [5, "branch8102", "branch8102", "branch8102_end", "Проход 8101–8102", "R:8102|L:8101"],
-    [5, "wing2500", "wing2500", "wing2500_end", "Проход к аудитории 2501", "R:2501"],
-    [6, "main6", "main6", "corner6", "Коридор 1603–1624", "R:1623|R:1624|L:1622|R:1621|L:1620|R:1619|R:1617|L:1618|R:1615|L:1616|R:1613|R:1611|L:1614|R:1609|L:1612|R:1607|L:1610|L:1608|R:1603|L:1606|L:1604"],
-    [6, "branch1601", "branch1601", "branch1601_end", "Проход 1601–1602", "L:1602|R:1601"],
-    [6, "wing2604", "wing2604", "corner2604", "Проход к аудитории 2604", "R:2604"],
-    [6, "branch2600", "branch2600", "branch2600_end", "Проход к аудитории 2600", "L:2600"],
-    [6, "branch2601", "branch2601", "corner2601", "Проход к аудитории 2601", "L:2601"],
-    [6, "wing2600", "wing2600", "corner2611", "Коридор 2603–2611", "R:2603|R:2605|L:2606|R:2607|R:2609|R:2609a|-:2611"],
-    [6, "branch2611b", "branch2611b", "corner2611b", "Проход к аудитории 2611б", "R:2611б"],
-    [6, "branch2611v", "branch2611v", "branch2611v_end", "Проход 2611в–2611г", "R:2611в|R:2611г"],
-    [6, "wing8200", "wing8200", "wing8200_end", "Коридор корпуса 8", "R:8202|R:8205|R:8206|L:студ=СтудПространство|R:8207"],
-    [4.5, "wing5400", "wing5400", "wing5400_end", "Коридор 5401–5413", "L:5406|L:5408|L:5412|R:5411|R:5413|R:4400|R:5405|R:5409|R:5403|R:5401"],
-    [5.5, "wing5500", "wing5500", "corner5500", "Коридор 5501–5511", "L:5506|R:5511|L:5504|R:5507|L:5502|R:5505|R:5503|R:5501"],
-    [5.5, "branch5510", "branch5510", "branch5510_end", "Проход 5510–5518", "R:5510|R:5512|L:5513|L:5515|R:5516|L:5517|-:5518"],
-    [6.5, "wing5600", "wing5600", "corner5600", "Коридор 5601–5613", "R:5613|L:5608|R:5611|L:5606|R:5609|L:5604|R:5607|L:5601|R:5605|L:5602|R:5603"],
-    [6.5, "branch5612", "branch5612", "branch5612_end", "Проход 5612–5624", "R:5612|L:5624=Туалет|R:5614|L:5622|R:5616|L:5620|-:5618"],
-    [6.5, "branch5628", "branch5628", "branch5628_end", "Проход 5615–5634", "R:5628|L:5615|R:5630|L:5617|R:5632|L:5619|R:5634|L:5621|L:5623|-:5625"],
-    [7.5, "wing5700", "wing5700", "corner5700", "Коридор 5702–5709", "L:5708|R:5709|L:5706|R:5707|L:5704|R:5705|R:5703|L:5702"],
-    [7.5, "branch5710", "branch5710", "branch5710_end", "Проход 5710–5721", "R:5710|R:5712|L:5713|R:5714|L:5719|R:5716|L:5721|-:5718"],
-    [7.5, "branch5711", "branch5711", "branch5711_end", "Проход 5711–5713", "L:5711|-:5713"],
-];
-
-// Стыки задаются отдельно от ориентиров: совпадение номера комнаты не создаёт проход.
-const junctionExtensions: [number, string, string, string[]][] = [
-    [3, "food3", "Холл у буфета", ["food3", "canteen3", "passage4", "stairs10_3"]],
-    [3, "branch4300", "Развилка корпуса 4", ["branch4300", "branch4311", "branch4302", "stairs2_3"]],
-    [3, "stairs2k3", "Лестница корпуса 2", ["hall3_main", "stairs2k_3"]],
-    [4, "stairs2k4", "Лестница корпуса 2", ["stairs2k_4", "wing2400"]],
-    [4, "stairs2_4", "Лестничная площадка корпуса 4", ["stairs2_4", "wing4400"]],
-    [5, "landing5", "Лестничная площадка № 5", ["stairs5_5", "landing5_rooms", "main5", "wing6600"]],
-    [5, "corner5", "Поворот у большой лестницы", ["corner5", "branch1517", "big_stairs5", "west5"]],
-    [5, "small5", "Поворот у малой лестницы", ["small5", "branch1501", "wing1625"]],
-    [5, "corner6600", "Поворот к корпусу 8", ["corner6600", "wing8100"]],
-    [5, "corner8100", "Лестничная площадка корпуса 8", ["corner8100", "toilets8100", "stairs8_5"]],
-    [5, "corner8102", "Поворот к аудиториям 8101 и 8102", ["corner8102", "branch8102"]],
-    [5, "stairs2k5", "Лестница корпуса 2", ["stairs2k_5", "wing2500"]],
-    [6, "landing6", "Лестничная площадка № 5", ["stairs5_6", "main6"]],
-    [6, "corner6", "Поворот к аудиториям 1601 и 1602", ["corner6", "branch1601"]],
-    [6, "stairs2k6", "Лестница корпуса 2", ["stairs2k_6", "wing2604"]],
-    [6, "corner2604", "Развилка у аудитории 2604", ["corner2604", "branch2600", "branch2601"]],
-    [6, "corner2601", "Поворот у аудитории 2601", ["corner2601", "wing2600"]],
-    [6, "corner2611", "Поворот у аудитории 2611", ["corner2611", "branch2611b"]],
-    [6, "corner2611b", "Поворот у аудитории 2611б", ["corner2611b", "branch2611v"]],
-    [6, "stairs8_6", "Лестничная площадка корпуса 8", ["stairs8_6", "wing8200"]],
-    [4.5, "landing45", "Лестничная площадка № 10", ["stairs10_4.5", "wing5400"]],
-    [5.5, "landing55", "Лестничная площадка № 10", ["stairs10_5.5", "wing5500"]],
-    [5.5, "corner5500", "Ответвление коридора 5500", ["corner5500", "branch5510"]],
-    [6.5, "landing65", "Лестничная площадка № 10", ["stairs10_6.5", "wing5600"]],
-    [6.5, "corner5600", "Развилка коридора 5600", ["corner5600", "branch5612", "branch5628"]],
-    [7.5, "landing75", "Лестничная площадка № 10", ["stairs10_7.5", "wing5700"]],
-    [7.5, "corner5700", "Развилка коридора 5700", ["corner5700", "branch5710", "branch5711"]],
-];
-
-const extensionXML = corridorExtensions.map(([floor, id, start, finish, name, rooms]) => `
-    <Block floor="${floor}" building="Главный корпус">
-        <Corridor id="${id}" start="${start}" finish="${finish}" name="${name}" to="${name}">
-            ${rooms.split("|").map((room, index) => {
-                const [side, value] = room.split(":");
-                const [number, label] = value.split("=");
-                const wall = side === "L" ? "left" : side === "R" ? "right" : "";
-                const text = label ? `${label}${/^\d/.test(number) ? ` (${number})` : ""}` : `Аудитория ${number}`;
-                return `<Joint wall="${wall}" id="landmark_${id}_${index}" text="${text}" to="${label || `аудитории ${number}`}"/>`;
-            }).join("\n            ")}
-        </Corridor>
-    </Block>`).join("") + junctionExtensions.map(([floor, id, name, joints]) => `
-    <Block floor="${floor}" building="Главный корпус">
-        <Square id="junction_${id}" name="${name}" to="${name}">
-            ${joints.map((joint, index) => `<Side dir="${["backward", "forward", "left", "right"][index]}"><Joint id="${joint}" text="${name}" to="${name}"/></Side>`).join("\n            ")}
-        </Square>
-    </Block>`).join("");
-
 export const planXML = `<Plan object="VVSU">
     <Block building="Главный корпус">
         <Block floor="4" building="1">
@@ -480,7 +389,559 @@ export const planXML = `<Plan object="VVSU">
         <Stairs id="stairs10_55_65" start_id="stairs10_5.5" finish_id="stairs10_6.5"/>
         <Stairs id="stairs10_65_75" start_id="stairs10_6.5" finish_id="stairs10_7.5"/>
     </Block>
-    ${extensionXML}
+    
+    <Block floor="3" building="Главный корпус">
+        <Corridor id="hall3_food" start="hall3_main" finish="food3" name="Проход мимо буфета" to="Проход мимо буфета">
+            <Joint wall="right" id="landmark_hall3_food_0" text="Буфет" to="Буфет"/>
+            <Joint wall="right" id="landmark_hall3_food_1" text="Голубиная падь" to="Голубиная падь"/>
+            <Joint wall="" id="landmark_hall3_food_2" text="Экран" to="Экран"/>
+        </Corridor>
+    </Block>
+    <Block floor="3" building="Главный корпус">
+        <Corridor id="canteen3" start="canteen3" finish="canteen3_end" name="Проход к столовой" to="Проход к столовой">
+            <Joint wall="right" id="landmark_canteen3_0" text="Столовая" to="Столовая"/>
+            <Joint wall="left" id="landmark_canteen3_1" text="Студотряды" to="Студотряды"/>
+        </Corridor>
+    </Block>
+    <Block floor="3" building="Главный корпус">
+        <Corridor id="passage4" start="passage4" finish="branch4300" name="Переход в корпус 4" to="Переход в корпус 4">
+            <Joint wall="right" id="landmark_passage4_0" text="Мужской туалет (1306)" to="Мужской туалет"/>
+            <Joint wall="right" id="landmark_passage4_1" text="Женский туалет (1308)" to="Женский туалет"/>
+            <Joint wall="left" id="landmark_passage4_2" text="Блинная" to="Блинная"/>
+            <Joint wall="left" id="landmark_passage4_3" text="Аудитория 4301" to="аудитории 4301"/>
+            <Joint wall="left" id="landmark_passage4_4" text="Аудитория 4303" to="аудитории 4303"/>
+            <Joint wall="left" id="landmark_passage4_5" text="Аудитория 4305" to="аудитории 4305"/>
+            <Joint wall="left" id="landmark_passage4_6" text="Аудитория 4302" to="аудитории 4302"/>
+            <Joint wall="left" id="landmark_passage4_7" text="Аудитория 4307" to="аудитории 4307"/>
+            <Joint wall="left" id="landmark_passage4_8" text="Аудитория 4309" to="аудитории 4309"/>
+            <Joint wall="left" id="landmark_passage4_9" text="Аудитория 4304" to="аудитории 4304"/>
+            <Joint wall="left" id="landmark_passage4_10" text="Аудитория 4306" to="аудитории 4306"/>
+        </Corridor>
+    </Block>
+    <Block floor="3" building="Главный корпус">
+        <Corridor id="branch4311" start="branch4311" finish="branch4311_end" name="Коридор 4311–4315" to="Коридор 4311–4315">
+            <Joint wall="left" id="landmark_branch4311_0" text="Аудитория 4311" to="аудитории 4311"/>
+            <Joint wall="left" id="landmark_branch4311_1" text="Аудитория 4313" to="аудитории 4313"/>
+            <Joint wall="left" id="landmark_branch4311_2" text="Аудитория 4315" to="аудитории 4315"/>
+        </Corridor>
+    </Block>
+    <Block floor="3" building="Главный корпус">
+        <Corridor id="branch4302" start="branch4302" finish="branch4302_end" name="Проход к аудитории 4302" to="Проход к аудитории 4302">
+            <Joint wall="right" id="landmark_branch4302_0" text="Аудитория 4302" to="аудитории 4302"/>
+        </Corridor>
+    </Block>
+    <Block floor="4" building="Главный корпус">
+        <Corridor id="wing4400" start="wing4400" finish="wing4400_end" name="Коридор 4401–4413" to="Коридор 4401–4413">
+            <Joint wall="right" id="landmark_wing4400_0" text="Аудитория 4401" to="аудитории 4401"/>
+            <Joint wall="right" id="landmark_wing4400_1" text="Аудитория 4403" to="аудитории 4403"/>
+            <Joint wall="right" id="landmark_wing4400_2" text="Аудитория 4405" to="аудитории 4405"/>
+            <Joint wall="left" id="landmark_wing4400_3" text="Аудитория 4402" to="аудитории 4402"/>
+            <Joint wall="right" id="landmark_wing4400_4" text="Аудитория 4407" to="аудитории 4407"/>
+            <Joint wall="right" id="landmark_wing4400_5" text="Аудитория 4409" to="аудитории 4409"/>
+            <Joint wall="right" id="landmark_wing4400_6" text="Аудитория 4411" to="аудитории 4411"/>
+            <Joint wall="right" id="landmark_wing4400_7" text="Аудитория 4413" to="аудитории 4413"/>
+            <Joint wall="left" id="landmark_wing4400_8" text="Аудитория 4404" to="аудитории 4404"/>
+            <Joint wall="left" id="landmark_wing4400_9" text="Аудитория 4406" to="аудитории 4406"/>
+        </Corridor>
+    </Block>
+    <Block floor="4" building="Главный корпус">
+        <Corridor id="wing2400" start="wing2400" finish="wing2400_end" name="Проход к аудитории 2411" to="Проход к аудитории 2411">
+            <Joint wall="right" id="landmark_wing2400_0" text="Аудитория 2411" to="аудитории 2411"/>
+        </Corridor>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Corridor id="landing5_rooms" start="landing5_rooms" finish="landing5_end" name="Проход у лестницы № 5" to="Проход у лестницы № 5">
+            <Joint wall="right" id="landmark_landing5_rooms_0" text="Аудитория 1533" to="аудитории 1533"/>
+            <Joint wall="right" id="landmark_landing5_rooms_1" text="Аудитория 1531" to="аудитории 1531"/>
+        </Corridor>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Corridor id="main5" start="main5" finish="corner5" name="Коридор 1519–1536" to="Коридор 1519–1536">
+            <Joint wall="left" id="landmark_main5_0" text="Аудитория 1536" to="аудитории 1536"/>
+            <Joint wall="right" id="landmark_main5_1" text="Аудитория 1529" to="аудитории 1529"/>
+            <Joint wall="left" id="landmark_main5_2" text="Аудитория 1534" to="аудитории 1534"/>
+            <Joint wall="left" id="landmark_main5_3" text="Аудитория 1532" to="аудитории 1532"/>
+            <Joint wall="right" id="landmark_main5_4" text="Аудитория 1527" to="аудитории 1527"/>
+            <Joint wall="left" id="landmark_main5_5" text="Аудитория 1530" to="аудитории 1530"/>
+            <Joint wall="right" id="landmark_main5_6" text="Аудитория 1525" to="аудитории 1525"/>
+            <Joint wall="left" id="landmark_main5_7" text="Аудитория 1528" to="аудитории 1528"/>
+            <Joint wall="right" id="landmark_main5_8" text="Аудитория 1523" to="аудитории 1523"/>
+            <Joint wall="left" id="landmark_main5_9" text="Аудитория 1526" to="аудитории 1526"/>
+            <Joint wall="left" id="landmark_main5_10" text="Аудитория 1524" to="аудитории 1524"/>
+            <Joint wall="right" id="landmark_main5_11" text="Аудитория 1521" to="аудитории 1521"/>
+            <Joint wall="left" id="landmark_main5_12" text="Аудитория 1522" to="аудитории 1522"/>
+            <Joint wall="right" id="landmark_main5_13" text="Аудитория 1519" to="аудитории 1519"/>
+        </Corridor>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Corridor id="branch1517" start="branch1517" finish="branch1517_end" name="Проход 1515–1518" to="Проход 1515–1518">
+            <Joint wall="right" id="landmark_branch1517_0" text="Аудитория 1517" to="аудитории 1517"/>
+            <Joint wall="left" id="landmark_branch1517_1" text="Аудитория 1518" to="аудитории 1518"/>
+            <Joint wall="right" id="landmark_branch1517_2" text="Аудитория 1515" to="аудитории 1515"/>
+        </Corridor>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Corridor id="west5" start="west5" finish="small5" name="Коридор 1503–1516" to="Коридор 1503–1516">
+            <Joint wall="left" id="landmark_west5_0" text="Аудитория 1516" to="аудитории 1516"/>
+            <Joint wall="left" id="landmark_west5_1" text="Аудитория 1514" to="аудитории 1514"/>
+            <Joint wall="right" id="landmark_west5_2" text="Аудитория 1513" to="аудитории 1513"/>
+            <Joint wall="right" id="landmark_west5_3" text="Аудитория 1511" to="аудитории 1511"/>
+            <Joint wall="right" id="landmark_west5_4" text="Аудитория 1509" to="аудитории 1509"/>
+            <Joint wall="left" id="landmark_west5_5" text="Аудитория 1512" to="аудитории 1512"/>
+            <Joint wall="right" id="landmark_west5_6" text="Аудитория 1507" to="аудитории 1507"/>
+            <Joint wall="left" id="landmark_west5_7" text="Аудитория 1510" to="аудитории 1510"/>
+            <Joint wall="left" id="landmark_west5_8" text="Аудитория 1508" to="аудитории 1508"/>
+            <Joint wall="right" id="landmark_west5_9" text="Аудитория 1505" to="аудитории 1505"/>
+            <Joint wall="left" id="landmark_west5_10" text="Аудитория 1506" to="аудитории 1506"/>
+            <Joint wall="right" id="landmark_west5_11" text="Аудитория 1503" to="аудитории 1503"/>
+            <Joint wall="left" id="landmark_west5_12" text="Аудитория 1504" to="аудитории 1504"/>
+        </Corridor>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Corridor id="branch1501" start="branch1501" finish="branch1501_end" name="Проход к аудитории 1501" to="Проход к аудитории 1501">
+            <Joint wall="right" id="landmark_branch1501_0" text="Аудитория 1501" to="аудитории 1501"/>
+        </Corridor>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Corridor id="wing1625" start="wing1625" finish="wing1625_end" name="Крыло 1625–1653" to="Крыло 1625–1653">
+            <Joint wall="right" id="landmark_wing1625_0" text="Аудитория 1625" to="аудитории 1625"/>
+            <Joint wall="right" id="landmark_wing1625_1" text="Аудитория 1627" to="аудитории 1627"/>
+            <Joint wall="left" id="landmark_wing1625_2" text="Аудитория 1626" to="аудитории 1626"/>
+            <Joint wall="right" id="landmark_wing1625_3" text="Аудитория 1629" to="аудитории 1629"/>
+            <Joint wall="left" id="landmark_wing1625_4" text="Аудитория 1628" to="аудитории 1628"/>
+            <Joint wall="right" id="landmark_wing1625_5" text="Аудитория 1631" to="аудитории 1631"/>
+            <Joint wall="left" id="landmark_wing1625_6" text="Аудитория 1630" to="аудитории 1630"/>
+            <Joint wall="right" id="landmark_wing1625_7" text="Аудитория 1633" to="аудитории 1633"/>
+            <Joint wall="left" id="landmark_wing1625_8" text="Аудитория 1632" to="аудитории 1632"/>
+            <Joint wall="right" id="landmark_wing1625_9" text="Аудитория 1635" to="аудитории 1635"/>
+            <Joint wall="left" id="landmark_wing1625_10" text="Аудитория 1634" to="аудитории 1634"/>
+            <Joint wall="right" id="landmark_wing1625_11" text="Аудитория 1637" to="аудитории 1637"/>
+            <Joint wall="left" id="landmark_wing1625_12" text="Аудитория 1636" to="аудитории 1636"/>
+            <Joint wall="right" id="landmark_wing1625_13" text="Аудитория 1639" to="аудитории 1639"/>
+            <Joint wall="left" id="landmark_wing1625_14" text="Аудитория 1638" to="аудитории 1638"/>
+            <Joint wall="right" id="landmark_wing1625_15" text="Аудитория 1641" to="аудитории 1641"/>
+            <Joint wall="left" id="landmark_wing1625_16" text="Аудитория 1640" to="аудитории 1640"/>
+            <Joint wall="right" id="landmark_wing1625_17" text="Аудитория 1643" to="аудитории 1643"/>
+            <Joint wall="left" id="landmark_wing1625_18" text="Аудитория 1642" to="аудитории 1642"/>
+            <Joint wall="right" id="landmark_wing1625_19" text="Аудитория 1645" to="аудитории 1645"/>
+            <Joint wall="left" id="landmark_wing1625_20" text="Аудитория 1644" to="аудитории 1644"/>
+            <Joint wall="right" id="landmark_wing1625_21" text="Аудитория 1647" to="аудитории 1647"/>
+            <Joint wall="left" id="landmark_wing1625_22" text="Аудитория 1646, 1648" to="аудитории 1646, 1648"/>
+            <Joint wall="right" id="landmark_wing1625_23" text="Аудитория 1649" to="аудитории 1649"/>
+            <Joint wall="left" id="landmark_wing1625_24" text="Аудитория 1650" to="аудитории 1650"/>
+            <Joint wall="right" id="landmark_wing1625_25" text="Аудитория 1651" to="аудитории 1651"/>
+            <Joint wall="left" id="landmark_wing1625_26" text="Аудитория 1652" to="аудитории 1652"/>
+            <Joint wall="right" id="landmark_wing1625_27" text="Аудитория 1653" to="аудитории 1653"/>
+        </Corridor>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Corridor id="wing6600" start="wing6600" finish="corner6600" name="Проход через эскалатор" to="Проход через эскалатор">
+            <Joint wall="" id="landmark_wing6600_0" text="Эскалатор" to="Эскалатор"/>
+            <Joint wall="right" id="landmark_wing6600_1" text="Аудитория 6601" to="аудитории 6601"/>
+            <Joint wall="left" id="landmark_wing6600_2" text="Аудитория 6602" to="аудитории 6602"/>
+            <Joint wall="left" id="landmark_wing6600_3" text="Аудитория 6604" to="аудитории 6604"/>
+            <Joint wall="right" id="landmark_wing6600_4" text="Аудитория 6603" to="аудитории 6603"/>
+            <Joint wall="left" id="landmark_wing6600_5" text="Аудитория 6604а" to="аудитории 6604а"/>
+            <Joint wall="right" id="landmark_wing6600_6" text="Аудитория 6605" to="аудитории 6605"/>
+            <Joint wall="left" id="landmark_wing6600_7" text="Аудитория 6606" to="аудитории 6606"/>
+            <Joint wall="right" id="landmark_wing6600_8" text="Аудитория 6607" to="аудитории 6607"/>
+            <Joint wall="left" id="landmark_wing6600_9" text="Аудитория 6610" to="аудитории 6610"/>
+            <Joint wall="" id="landmark_wing6600_10" text="Торговые автоматы" to="Торговые автоматы"/>
+        </Corridor>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Corridor id="wing8100" start="wing8100" finish="corner8100" name="Проход в учебный корпус 8" to="Проход в учебный корпус 8">
+            <Joint wall="right" id="landmark_wing8100_0" text="Аудитория 8119" to="аудитории 8119"/>
+            <Joint wall="right" id="landmark_wing8100_1" text="Аудитория 8116" to="аудитории 8116"/>
+            <Joint wall="left" id="landmark_wing8100_2" text="Аудитория 8117" to="аудитории 8117"/>
+            <Joint wall="right" id="landmark_wing8100_3" text="Аудитория 8114" to="аудитории 8114"/>
+            <Joint wall="left" id="landmark_wing8100_4" text="Аудитория 8115" to="аудитории 8115"/>
+            <Joint wall="right" id="landmark_wing8100_5" text="Аудитория 8116" to="аудитории 8116"/>
+            <Joint wall="left" id="landmark_wing8100_6" text="Аудитория 8113" to="аудитории 8113"/>
+            <Joint wall="right" id="landmark_wing8100_7" text="Аудитория 8112" to="аудитории 8112"/>
+            <Joint wall="left" id="landmark_wing8100_8" text="Аудитория 8110" to="аудитории 8110"/>
+            <Joint wall="right" id="landmark_wing8100_9" text="Аудитория 8109" to="аудитории 8109"/>
+            <Joint wall="right" id="landmark_wing8100_10" text="Аудитория 8108" to="аудитории 8108"/>
+        </Corridor>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Corridor id="toilets8100" start="toilets8100" finish="corner8102" name="Проход у туалетов корпуса 8" to="Проход у туалетов корпуса 8">
+            <Joint wall="right" id="landmark_toilets8100_0" text="Женский туалет (8106)" to="Женский туалет"/>
+            <Joint wall="right" id="landmark_toilets8100_1" text="Мужской туалет (8105)" to="Мужской туалет"/>
+            <Joint wall="left" id="landmark_toilets8100_2" text="Аудитория 8104" to="аудитории 8104"/>
+            <Joint wall="left" id="landmark_toilets8100_3" text="Аудитория 8103" to="аудитории 8103"/>
+        </Corridor>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Corridor id="branch8102" start="branch8102" finish="branch8102_end" name="Проход 8101–8102" to="Проход 8101–8102">
+            <Joint wall="right" id="landmark_branch8102_0" text="Аудитория 8102" to="аудитории 8102"/>
+            <Joint wall="left" id="landmark_branch8102_1" text="Аудитория 8101" to="аудитории 8101"/>
+        </Corridor>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Corridor id="wing2500" start="wing2500" finish="wing2500_end" name="Проход к аудитории 2501" to="Проход к аудитории 2501">
+            <Joint wall="right" id="landmark_wing2500_0" text="Аудитория 2501" to="аудитории 2501"/>
+        </Corridor>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Corridor id="main6" start="main6" finish="corner6" name="Коридор 1603–1624" to="Коридор 1603–1624">
+            <Joint wall="right" id="landmark_main6_0" text="Аудитория 1623" to="аудитории 1623"/>
+            <Joint wall="right" id="landmark_main6_1" text="Аудитория 1624" to="аудитории 1624"/>
+            <Joint wall="left" id="landmark_main6_2" text="Аудитория 1622" to="аудитории 1622"/>
+            <Joint wall="right" id="landmark_main6_3" text="Аудитория 1621" to="аудитории 1621"/>
+            <Joint wall="left" id="landmark_main6_4" text="Аудитория 1620" to="аудитории 1620"/>
+            <Joint wall="right" id="landmark_main6_5" text="Аудитория 1619" to="аудитории 1619"/>
+            <Joint wall="right" id="landmark_main6_6" text="Аудитория 1617" to="аудитории 1617"/>
+            <Joint wall="left" id="landmark_main6_7" text="Аудитория 1618" to="аудитории 1618"/>
+            <Joint wall="right" id="landmark_main6_8" text="Аудитория 1615" to="аудитории 1615"/>
+            <Joint wall="left" id="landmark_main6_9" text="Аудитория 1616" to="аудитории 1616"/>
+            <Joint wall="right" id="landmark_main6_10" text="Аудитория 1613" to="аудитории 1613"/>
+            <Joint wall="right" id="landmark_main6_11" text="Аудитория 1611" to="аудитории 1611"/>
+            <Joint wall="left" id="landmark_main6_12" text="Аудитория 1614" to="аудитории 1614"/>
+            <Joint wall="right" id="landmark_main6_13" text="Аудитория 1609" to="аудитории 1609"/>
+            <Joint wall="left" id="landmark_main6_14" text="Аудитория 1612" to="аудитории 1612"/>
+            <Joint wall="right" id="landmark_main6_15" text="Аудитория 1607" to="аудитории 1607"/>
+            <Joint wall="left" id="landmark_main6_16" text="Аудитория 1610" to="аудитории 1610"/>
+            <Joint wall="left" id="landmark_main6_17" text="Аудитория 1608" to="аудитории 1608"/>
+            <Joint wall="right" id="landmark_main6_18" text="Аудитория 1603" to="аудитории 1603"/>
+            <Joint wall="left" id="landmark_main6_19" text="Аудитория 1606" to="аудитории 1606"/>
+            <Joint wall="left" id="landmark_main6_20" text="Аудитория 1604" to="аудитории 1604"/>
+        </Corridor>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Corridor id="branch1601" start="branch1601" finish="branch1601_end" name="Проход 1601–1602" to="Проход 1601–1602">
+            <Joint wall="left" id="landmark_branch1601_0" text="Аудитория 1602" to="аудитории 1602"/>
+            <Joint wall="right" id="landmark_branch1601_1" text="Аудитория 1601" to="аудитории 1601"/>
+        </Corridor>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Corridor id="wing2604" start="wing2604" finish="corner2604" name="Проход к аудитории 2604" to="Проход к аудитории 2604">
+            <Joint wall="right" id="landmark_wing2604_0" text="Аудитория 2604" to="аудитории 2604"/>
+        </Corridor>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Corridor id="branch2600" start="branch2600" finish="branch2600_end" name="Проход к аудитории 2600" to="Проход к аудитории 2600">
+            <Joint wall="left" id="landmark_branch2600_0" text="Аудитория 2600" to="аудитории 2600"/>
+        </Corridor>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Corridor id="branch2601" start="branch2601" finish="corner2601" name="Проход к аудитории 2601" to="Проход к аудитории 2601">
+            <Joint wall="left" id="landmark_branch2601_0" text="Аудитория 2601" to="аудитории 2601"/>
+        </Corridor>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Corridor id="wing2600" start="wing2600" finish="corner2611" name="Коридор 2603–2611" to="Коридор 2603–2611">
+            <Joint wall="right" id="landmark_wing2600_0" text="Аудитория 2603" to="аудитории 2603"/>
+            <Joint wall="right" id="landmark_wing2600_1" text="Аудитория 2605" to="аудитории 2605"/>
+            <Joint wall="left" id="landmark_wing2600_2" text="Аудитория 2606" to="аудитории 2606"/>
+            <Joint wall="right" id="landmark_wing2600_3" text="Аудитория 2607" to="аудитории 2607"/>
+            <Joint wall="right" id="landmark_wing2600_4" text="Аудитория 2609" to="аудитории 2609"/>
+            <Joint wall="right" id="landmark_wing2600_5" text="Аудитория 2609a" to="аудитории 2609a"/>
+            <Joint wall="" id="landmark_wing2600_6" text="Аудитория 2611" to="аудитории 2611"/>
+        </Corridor>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Corridor id="branch2611b" start="branch2611b" finish="corner2611b" name="Проход к аудитории 2611б" to="Проход к аудитории 2611б">
+            <Joint wall="right" id="landmark_branch2611b_0" text="Аудитория 2611б" to="аудитории 2611б"/>
+        </Corridor>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Corridor id="branch2611v" start="branch2611v" finish="branch2611v_end" name="Проход 2611в–2611г" to="Проход 2611в–2611г">
+            <Joint wall="right" id="landmark_branch2611v_0" text="Аудитория 2611в" to="аудитории 2611в"/>
+            <Joint wall="right" id="landmark_branch2611v_1" text="Аудитория 2611г" to="аудитории 2611г"/>
+        </Corridor>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Corridor id="wing8200" start="wing8200" finish="wing8200_end" name="Коридор корпуса 8" to="Коридор корпуса 8">
+            <Joint wall="right" id="landmark_wing8200_0" text="Аудитория 8202" to="аудитории 8202"/>
+            <Joint wall="right" id="landmark_wing8200_1" text="Аудитория 8205" to="аудитории 8205"/>
+            <Joint wall="right" id="landmark_wing8200_2" text="Аудитория 8206" to="аудитории 8206"/>
+            <Joint wall="left" id="landmark_wing8200_3" text="СтудПространство" to="СтудПространство"/>
+            <Joint wall="right" id="landmark_wing8200_4" text="Аудитория 8207" to="аудитории 8207"/>
+        </Corridor>
+    </Block>
+    <Block floor="4.5" building="Главный корпус">
+        <Corridor id="wing5400" start="wing5400" finish="wing5400_end" name="Коридор 5401–5413" to="Коридор 5401–5413">
+            <Joint wall="left" id="landmark_wing5400_0" text="Аудитория 5406" to="аудитории 5406"/>
+            <Joint wall="left" id="landmark_wing5400_1" text="Аудитория 5408" to="аудитории 5408"/>
+            <Joint wall="left" id="landmark_wing5400_2" text="Аудитория 5412" to="аудитории 5412"/>
+            <Joint wall="right" id="landmark_wing5400_3" text="Аудитория 5411" to="аудитории 5411"/>
+            <Joint wall="right" id="landmark_wing5400_4" text="Аудитория 5413" to="аудитории 5413"/>
+            <Joint wall="right" id="landmark_wing5400_5" text="Аудитория 4400" to="аудитории 4400"/>
+            <Joint wall="right" id="landmark_wing5400_6" text="Аудитория 5405" to="аудитории 5405"/>
+            <Joint wall="right" id="landmark_wing5400_7" text="Аудитория 5409" to="аудитории 5409"/>
+            <Joint wall="right" id="landmark_wing5400_8" text="Аудитория 5403" to="аудитории 5403"/>
+            <Joint wall="right" id="landmark_wing5400_9" text="Аудитория 5401" to="аудитории 5401"/>
+        </Corridor>
+    </Block>
+    <Block floor="5.5" building="Главный корпус">
+        <Corridor id="wing5500" start="wing5500" finish="corner5500" name="Коридор 5501–5511" to="Коридор 5501–5511">
+            <Joint wall="left" id="landmark_wing5500_0" text="Аудитория 5506" to="аудитории 5506"/>
+            <Joint wall="right" id="landmark_wing5500_1" text="Аудитория 5511" to="аудитории 5511"/>
+            <Joint wall="left" id="landmark_wing5500_2" text="Аудитория 5504" to="аудитории 5504"/>
+            <Joint wall="right" id="landmark_wing5500_3" text="Аудитория 5507" to="аудитории 5507"/>
+            <Joint wall="left" id="landmark_wing5500_4" text="Аудитория 5502" to="аудитории 5502"/>
+            <Joint wall="right" id="landmark_wing5500_5" text="Аудитория 5505" to="аудитории 5505"/>
+            <Joint wall="right" id="landmark_wing5500_6" text="Аудитория 5503" to="аудитории 5503"/>
+            <Joint wall="right" id="landmark_wing5500_7" text="Аудитория 5501" to="аудитории 5501"/>
+        </Corridor>
+    </Block>
+    <Block floor="5.5" building="Главный корпус">
+        <Corridor id="branch5510" start="branch5510" finish="branch5510_end" name="Проход 5510–5518" to="Проход 5510–5518">
+            <Joint wall="right" id="landmark_branch5510_0" text="Аудитория 5510" to="аудитории 5510"/>
+            <Joint wall="right" id="landmark_branch5510_1" text="Аудитория 5512" to="аудитории 5512"/>
+            <Joint wall="left" id="landmark_branch5510_2" text="Аудитория 5513" to="аудитории 5513"/>
+            <Joint wall="left" id="landmark_branch5510_3" text="Аудитория 5515" to="аудитории 5515"/>
+            <Joint wall="right" id="landmark_branch5510_4" text="Аудитория 5516" to="аудитории 5516"/>
+            <Joint wall="left" id="landmark_branch5510_5" text="Аудитория 5517" to="аудитории 5517"/>
+            <Joint wall="" id="landmark_branch5510_6" text="Аудитория 5518" to="аудитории 5518"/>
+        </Corridor>
+    </Block>
+    <Block floor="6.5" building="Главный корпус">
+        <Corridor id="wing5600" start="wing5600" finish="corner5600" name="Коридор 5601–5613" to="Коридор 5601–5613">
+            <Joint wall="right" id="landmark_wing5600_0" text="Аудитория 5613" to="аудитории 5613"/>
+            <Joint wall="left" id="landmark_wing5600_1" text="Аудитория 5608" to="аудитории 5608"/>
+            <Joint wall="right" id="landmark_wing5600_2" text="Аудитория 5611" to="аудитории 5611"/>
+            <Joint wall="left" id="landmark_wing5600_3" text="Аудитория 5606" to="аудитории 5606"/>
+            <Joint wall="right" id="landmark_wing5600_4" text="Аудитория 5609" to="аудитории 5609"/>
+            <Joint wall="left" id="landmark_wing5600_5" text="Аудитория 5604" to="аудитории 5604"/>
+            <Joint wall="right" id="landmark_wing5600_6" text="Аудитория 5607" to="аудитории 5607"/>
+            <Joint wall="left" id="landmark_wing5600_7" text="Аудитория 5601" to="аудитории 5601"/>
+            <Joint wall="right" id="landmark_wing5600_8" text="Аудитория 5605" to="аудитории 5605"/>
+            <Joint wall="left" id="landmark_wing5600_9" text="Аудитория 5602" to="аудитории 5602"/>
+            <Joint wall="right" id="landmark_wing5600_10" text="Аудитория 5603" to="аудитории 5603"/>
+        </Corridor>
+    </Block>
+    <Block floor="6.5" building="Главный корпус">
+        <Corridor id="branch5612" start="branch5612" finish="branch5612_end" name="Проход 5612–5624" to="Проход 5612–5624">
+            <Joint wall="right" id="landmark_branch5612_0" text="Аудитория 5612" to="аудитории 5612"/>
+            <Joint wall="left" id="landmark_branch5612_1" text="Туалет (5624)" to="Туалет"/>
+            <Joint wall="right" id="landmark_branch5612_2" text="Аудитория 5614" to="аудитории 5614"/>
+            <Joint wall="left" id="landmark_branch5612_3" text="Аудитория 5622" to="аудитории 5622"/>
+            <Joint wall="right" id="landmark_branch5612_4" text="Аудитория 5616" to="аудитории 5616"/>
+            <Joint wall="left" id="landmark_branch5612_5" text="Аудитория 5620" to="аудитории 5620"/>
+            <Joint wall="" id="landmark_branch5612_6" text="Аудитория 5618" to="аудитории 5618"/>
+        </Corridor>
+    </Block>
+    <Block floor="6.5" building="Главный корпус">
+        <Corridor id="branch5628" start="branch5628" finish="branch5628_end" name="Проход 5615–5634" to="Проход 5615–5634">
+            <Joint wall="right" id="landmark_branch5628_0" text="Аудитория 5628" to="аудитории 5628"/>
+            <Joint wall="left" id="landmark_branch5628_1" text="Аудитория 5615" to="аудитории 5615"/>
+            <Joint wall="right" id="landmark_branch5628_2" text="Аудитория 5630" to="аудитории 5630"/>
+            <Joint wall="left" id="landmark_branch5628_3" text="Аудитория 5617" to="аудитории 5617"/>
+            <Joint wall="right" id="landmark_branch5628_4" text="Аудитория 5632" to="аудитории 5632"/>
+            <Joint wall="left" id="landmark_branch5628_5" text="Аудитория 5619" to="аудитории 5619"/>
+            <Joint wall="right" id="landmark_branch5628_6" text="Аудитория 5634" to="аудитории 5634"/>
+            <Joint wall="left" id="landmark_branch5628_7" text="Аудитория 5621" to="аудитории 5621"/>
+            <Joint wall="left" id="landmark_branch5628_8" text="Аудитория 5623" to="аудитории 5623"/>
+            <Joint wall="" id="landmark_branch5628_9" text="Аудитория 5625" to="аудитории 5625"/>
+        </Corridor>
+    </Block>
+    <Block floor="7.5" building="Главный корпус">
+        <Corridor id="wing5700" start="wing5700" finish="corner5700" name="Коридор 5702–5709" to="Коридор 5702–5709">
+            <Joint wall="left" id="landmark_wing5700_0" text="Аудитория 5708" to="аудитории 5708"/>
+            <Joint wall="right" id="landmark_wing5700_1" text="Аудитория 5709" to="аудитории 5709"/>
+            <Joint wall="left" id="landmark_wing5700_2" text="Аудитория 5706" to="аудитории 5706"/>
+            <Joint wall="right" id="landmark_wing5700_3" text="Аудитория 5707" to="аудитории 5707"/>
+            <Joint wall="left" id="landmark_wing5700_4" text="Аудитория 5704" to="аудитории 5704"/>
+            <Joint wall="right" id="landmark_wing5700_5" text="Аудитория 5705" to="аудитории 5705"/>
+            <Joint wall="right" id="landmark_wing5700_6" text="Аудитория 5703" to="аудитории 5703"/>
+            <Joint wall="left" id="landmark_wing5700_7" text="Аудитория 5702" to="аудитории 5702"/>
+        </Corridor>
+    </Block>
+    <Block floor="7.5" building="Главный корпус">
+        <Corridor id="branch5710" start="branch5710" finish="branch5710_end" name="Проход 5710–5721" to="Проход 5710–5721">
+            <Joint wall="right" id="landmark_branch5710_0" text="Аудитория 5710" to="аудитории 5710"/>
+            <Joint wall="right" id="landmark_branch5710_1" text="Аудитория 5712" to="аудитории 5712"/>
+            <Joint wall="left" id="landmark_branch5710_2" text="Аудитория 5713" to="аудитории 5713"/>
+            <Joint wall="right" id="landmark_branch5710_3" text="Аудитория 5714" to="аудитории 5714"/>
+            <Joint wall="left" id="landmark_branch5710_4" text="Аудитория 5719" to="аудитории 5719"/>
+            <Joint wall="right" id="landmark_branch5710_5" text="Аудитория 5716" to="аудитории 5716"/>
+            <Joint wall="left" id="landmark_branch5710_6" text="Аудитория 5721" to="аудитории 5721"/>
+            <Joint wall="" id="landmark_branch5710_7" text="Аудитория 5718" to="аудитории 5718"/>
+        </Corridor>
+    </Block>
+    <Block floor="7.5" building="Главный корпус">
+        <Corridor id="branch5711" start="branch5711" finish="branch5711_end" name="Проход 5711–5713" to="Проход 5711–5713">
+            <Joint wall="left" id="landmark_branch5711_0" text="Аудитория 5711" to="аудитории 5711"/>
+            <Joint wall="" id="landmark_branch5711_1" text="Аудитория 5713" to="аудитории 5713"/>
+        </Corridor>
+    </Block>
+    <Block floor="3" building="Главный корпус">
+        <Square id="junction_food3" name="Холл у буфета" to="Холл у буфета">
+            <Side dir="backward"><Joint id="food3" text="Холл у буфета" to="Холл у буфета"/></Side>
+            <Side dir="forward"><Joint id="canteen3" text="Холл у буфета" to="Холл у буфета"/></Side>
+            <Side dir="left"><Joint id="passage4" text="Холл у буфета" to="Холл у буфета"/></Side>
+            <Side dir="right"><Joint id="stairs10_3" text="Холл у буфета" to="Холл у буфета"/></Side>
+        </Square>
+    </Block>
+    <Block floor="3" building="Главный корпус">
+        <Square id="junction_branch4300" name="Развилка корпуса 4" to="Развилка корпуса 4">
+            <Side dir="backward"><Joint id="branch4300" text="Развилка корпуса 4" to="Развилка корпуса 4"/></Side>
+            <Side dir="forward"><Joint id="branch4311" text="Развилка корпуса 4" to="Развилка корпуса 4"/></Side>
+            <Side dir="left"><Joint id="branch4302" text="Развилка корпуса 4" to="Развилка корпуса 4"/></Side>
+            <Side dir="right"><Joint id="stairs2_3" text="Развилка корпуса 4" to="Развилка корпуса 4"/></Side>
+        </Square>
+    </Block>
+    <Block floor="3" building="Главный корпус">
+        <Square id="junction_stairs2k3" name="Лестница корпуса 2" to="Лестница корпуса 2">
+            <Side dir="backward"><Joint id="hall3_main" text="Лестница корпуса 2" to="Лестница корпуса 2"/></Side>
+            <Side dir="forward"><Joint id="stairs2k_3" text="Лестница корпуса 2" to="Лестница корпуса 2"/></Side>
+        </Square>
+    </Block>
+    <Block floor="4" building="Главный корпус">
+        <Square id="junction_stairs2k4" name="Лестница корпуса 2" to="Лестница корпуса 2">
+            <Side dir="backward"><Joint id="stairs2k_4" text="Лестница корпуса 2" to="Лестница корпуса 2"/></Side>
+            <Side dir="forward"><Joint id="wing2400" text="Лестница корпуса 2" to="Лестница корпуса 2"/></Side>
+        </Square>
+    </Block>
+    <Block floor="4" building="Главный корпус">
+        <Square id="junction_stairs2_4" name="Лестничная площадка корпуса 4" to="Лестничная площадка корпуса 4">
+            <Side dir="backward"><Joint id="stairs2_4" text="Лестничная площадка корпуса 4" to="Лестничная площадка корпуса 4"/></Side>
+            <Side dir="forward"><Joint id="wing4400" text="Лестничная площадка корпуса 4" to="Лестничная площадка корпуса 4"/></Side>
+        </Square>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Square id="junction_landing5" name="Лестничная площадка № 5" to="Лестничная площадка № 5">
+            <Side dir="backward"><Joint id="stairs5_5" text="Лестничная площадка № 5" to="Лестничная площадка № 5"/></Side>
+            <Side dir="forward"><Joint id="landing5_rooms" text="Лестничная площадка № 5" to="Лестничная площадка № 5"/></Side>
+            <Side dir="left"><Joint id="main5" text="Лестничная площадка № 5" to="Лестничная площадка № 5"/></Side>
+            <Side dir="right"><Joint id="wing6600" text="Лестничная площадка № 5" to="Лестничная площадка № 5"/></Side>
+        </Square>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Square id="junction_corner5" name="Поворот у большой лестницы" to="Поворот у большой лестницы">
+            <Side dir="backward"><Joint id="corner5" text="Поворот у большой лестницы" to="Поворот у большой лестницы"/></Side>
+            <Side dir="forward"><Joint id="branch1517" text="Поворот у большой лестницы" to="Поворот у большой лестницы"/></Side>
+            <Side dir="left"><Joint id="big_stairs5" text="Поворот у большой лестницы" to="Поворот у большой лестницы"/></Side>
+            <Side dir="right"><Joint id="west5" text="Поворот у большой лестницы" to="Поворот у большой лестницы"/></Side>
+        </Square>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Square id="junction_small5" name="Поворот у малой лестницы" to="Поворот у малой лестницы">
+            <Side dir="backward"><Joint id="small5" text="Поворот у малой лестницы" to="Поворот у малой лестницы"/></Side>
+            <Side dir="forward"><Joint id="branch1501" text="Поворот у малой лестницы" to="Поворот у малой лестницы"/></Side>
+            <Side dir="left"><Joint id="wing1625" text="Поворот у малой лестницы" to="Поворот у малой лестницы"/></Side>
+        </Square>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Square id="junction_corner6600" name="Поворот к корпусу 8" to="Поворот к корпусу 8">
+            <Side dir="backward"><Joint id="corner6600" text="Поворот к корпусу 8" to="Поворот к корпусу 8"/></Side>
+            <Side dir="forward"><Joint id="wing8100" text="Поворот к корпусу 8" to="Поворот к корпусу 8"/></Side>
+        </Square>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Square id="junction_corner8100" name="Лестничная площадка корпуса 8" to="Лестничная площадка корпуса 8">
+            <Side dir="backward"><Joint id="corner8100" text="Лестничная площадка корпуса 8" to="Лестничная площадка корпуса 8"/></Side>
+            <Side dir="forward"><Joint id="toilets8100" text="Лестничная площадка корпуса 8" to="Лестничная площадка корпуса 8"/></Side>
+            <Side dir="left"><Joint id="stairs8_5" text="Лестничная площадка корпуса 8" to="Лестничная площадка корпуса 8"/></Side>
+        </Square>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Square id="junction_corner8102" name="Поворот к аудиториям 8101 и 8102" to="Поворот к аудиториям 8101 и 8102">
+            <Side dir="backward"><Joint id="corner8102" text="Поворот к аудиториям 8101 и 8102" to="Поворот к аудиториям 8101 и 8102"/></Side>
+            <Side dir="forward"><Joint id="branch8102" text="Поворот к аудиториям 8101 и 8102" to="Поворот к аудиториям 8101 и 8102"/></Side>
+        </Square>
+    </Block>
+    <Block floor="5" building="Главный корпус">
+        <Square id="junction_stairs2k5" name="Лестница корпуса 2" to="Лестница корпуса 2">
+            <Side dir="backward"><Joint id="stairs2k_5" text="Лестница корпуса 2" to="Лестница корпуса 2"/></Side>
+            <Side dir="forward"><Joint id="wing2500" text="Лестница корпуса 2" to="Лестница корпуса 2"/></Side>
+        </Square>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Square id="junction_landing6" name="Лестничная площадка № 5" to="Лестничная площадка № 5">
+            <Side dir="backward"><Joint id="stairs5_6" text="Лестничная площадка № 5" to="Лестничная площадка № 5"/></Side>
+            <Side dir="forward"><Joint id="main6" text="Лестничная площадка № 5" to="Лестничная площадка № 5"/></Side>
+        </Square>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Square id="junction_corner6" name="Поворот к аудиториям 1601 и 1602" to="Поворот к аудиториям 1601 и 1602">
+            <Side dir="backward"><Joint id="corner6" text="Поворот к аудиториям 1601 и 1602" to="Поворот к аудиториям 1601 и 1602"/></Side>
+            <Side dir="forward"><Joint id="branch1601" text="Поворот к аудиториям 1601 и 1602" to="Поворот к аудиториям 1601 и 1602"/></Side>
+        </Square>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Square id="junction_stairs2k6" name="Лестница корпуса 2" to="Лестница корпуса 2">
+            <Side dir="backward"><Joint id="stairs2k_6" text="Лестница корпуса 2" to="Лестница корпуса 2"/></Side>
+            <Side dir="forward"><Joint id="wing2604" text="Лестница корпуса 2" to="Лестница корпуса 2"/></Side>
+        </Square>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Square id="junction_corner2604" name="Развилка у аудитории 2604" to="Развилка у аудитории 2604">
+            <Side dir="backward"><Joint id="corner2604" text="Развилка у аудитории 2604" to="Развилка у аудитории 2604"/></Side>
+            <Side dir="forward"><Joint id="branch2600" text="Развилка у аудитории 2604" to="Развилка у аудитории 2604"/></Side>
+            <Side dir="left"><Joint id="branch2601" text="Развилка у аудитории 2604" to="Развилка у аудитории 2604"/></Side>
+        </Square>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Square id="junction_corner2601" name="Поворот у аудитории 2601" to="Поворот у аудитории 2601">
+            <Side dir="backward"><Joint id="corner2601" text="Поворот у аудитории 2601" to="Поворот у аудитории 2601"/></Side>
+            <Side dir="forward"><Joint id="wing2600" text="Поворот у аудитории 2601" to="Поворот у аудитории 2601"/></Side>
+        </Square>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Square id="junction_corner2611" name="Поворот у аудитории 2611" to="Поворот у аудитории 2611">
+            <Side dir="backward"><Joint id="corner2611" text="Поворот у аудитории 2611" to="Поворот у аудитории 2611"/></Side>
+            <Side dir="forward"><Joint id="branch2611b" text="Поворот у аудитории 2611" to="Поворот у аудитории 2611"/></Side>
+        </Square>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Square id="junction_corner2611b" name="Поворот у аудитории 2611б" to="Поворот у аудитории 2611б">
+            <Side dir="backward"><Joint id="corner2611b" text="Поворот у аудитории 2611б" to="Поворот у аудитории 2611б"/></Side>
+            <Side dir="forward"><Joint id="branch2611v" text="Поворот у аудитории 2611б" to="Поворот у аудитории 2611б"/></Side>
+        </Square>
+    </Block>
+    <Block floor="6" building="Главный корпус">
+        <Square id="junction_stairs8_6" name="Лестничная площадка корпуса 8" to="Лестничная площадка корпуса 8">
+            <Side dir="backward"><Joint id="stairs8_6" text="Лестничная площадка корпуса 8" to="Лестничная площадка корпуса 8"/></Side>
+            <Side dir="forward"><Joint id="wing8200" text="Лестничная площадка корпуса 8" to="Лестничная площадка корпуса 8"/></Side>
+        </Square>
+    </Block>
+    <Block floor="4.5" building="Главный корпус">
+        <Square id="junction_landing45" name="Лестничная площадка № 10" to="Лестничная площадка № 10">
+            <Side dir="backward"><Joint id="stairs10_4.5" text="Лестничная площадка № 10" to="Лестничная площадка № 10"/></Side>
+            <Side dir="forward"><Joint id="wing5400" text="Лестничная площадка № 10" to="Лестничная площадка № 10"/></Side>
+        </Square>
+    </Block>
+    <Block floor="5.5" building="Главный корпус">
+        <Square id="junction_landing55" name="Лестничная площадка № 10" to="Лестничная площадка № 10">
+            <Side dir="backward"><Joint id="stairs10_5.5" text="Лестничная площадка № 10" to="Лестничная площадка № 10"/></Side>
+            <Side dir="forward"><Joint id="wing5500" text="Лестничная площадка № 10" to="Лестничная площадка № 10"/></Side>
+        </Square>
+    </Block>
+    <Block floor="5.5" building="Главный корпус">
+        <Square id="junction_corner5500" name="Ответвление коридора 5500" to="Ответвление коридора 5500">
+            <Side dir="backward"><Joint id="corner5500" text="Ответвление коридора 5500" to="Ответвление коридора 5500"/></Side>
+            <Side dir="forward"><Joint id="branch5510" text="Ответвление коридора 5500" to="Ответвление коридора 5500"/></Side>
+        </Square>
+    </Block>
+    <Block floor="6.5" building="Главный корпус">
+        <Square id="junction_landing65" name="Лестничная площадка № 10" to="Лестничная площадка № 10">
+            <Side dir="backward"><Joint id="stairs10_6.5" text="Лестничная площадка № 10" to="Лестничная площадка № 10"/></Side>
+            <Side dir="forward"><Joint id="wing5600" text="Лестничная площадка № 10" to="Лестничная площадка № 10"/></Side>
+        </Square>
+    </Block>
+    <Block floor="6.5" building="Главный корпус">
+        <Square id="junction_corner5600" name="Развилка коридора 5600" to="Развилка коридора 5600">
+            <Side dir="backward"><Joint id="corner5600" text="Развилка коридора 5600" to="Развилка коридора 5600"/></Side>
+            <Side dir="forward"><Joint id="branch5612" text="Развилка коридора 5600" to="Развилка коридора 5600"/></Side>
+            <Side dir="left"><Joint id="branch5628" text="Развилка коридора 5600" to="Развилка коридора 5600"/></Side>
+        </Square>
+    </Block>
+    <Block floor="7.5" building="Главный корпус">
+        <Square id="junction_landing75" name="Лестничная площадка № 10" to="Лестничная площадка № 10">
+            <Side dir="backward"><Joint id="stairs10_7.5" text="Лестничная площадка № 10" to="Лестничная площадка № 10"/></Side>
+            <Side dir="forward"><Joint id="wing5700" text="Лестничная площадка № 10" to="Лестничная площадка № 10"/></Side>
+        </Square>
+    </Block>
+    <Block floor="7.5" building="Главный корпус">
+        <Square id="junction_corner5700" name="Развилка коридора 5700" to="Развилка коридора 5700">
+            <Side dir="backward"><Joint id="corner5700" text="Развилка коридора 5700" to="Развилка коридора 5700"/></Side>
+            <Side dir="forward"><Joint id="branch5710" text="Развилка коридора 5700" to="Развилка коридора 5700"/></Side>
+            <Side dir="left"><Joint id="branch5711" text="Развилка коридора 5700" to="Развилка коридора 5700"/></Side>
+        </Square>
+    </Block>
     <Exit id="exit_1" text="Вход 1" to="входа 1" desc="Вход на первом этаже, рядом с турникетом и проходом к гардеробу."/>
     <Exit id="exit_2" text="Вход 2" to="входа 2" desc="Вход на третьем этаже через тамбур и турникет к зимнему саду."/>
 </Plan>`;
